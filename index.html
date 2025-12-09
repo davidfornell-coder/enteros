@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Operaciones con números enteros</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 10px;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 50%, #000 100%);
+      color: #e5e7eb;
+    }
+    h1 {
+      text-align: center;
+      color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56,189,248,0.8);
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    #gameWrapper {
+      display: flex;
+      gap: 18px;
+      align-items: stretch;
+    }
+    #energyContainer {
+      width: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 10px;
+    }
+    #energyLabel {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+    #energyStars {
+      font-size: 2.4rem;
+      margin-bottom: 4px;
+      text-shadow: 0 0 14px rgba(250,250,210,0.9);
+    }
+    #energyStars.doble {
+      color: #38bdf8;
+    }
+    #energyStars.triple {
+      color: #fb7185;
+    }
+    #energyBarOuter {
+      width: 28px;
+      height: 260px;
+      border-radius: 999px;
+      border: 2px solid rgba(56,189,248,0.8);
+      padding: 4px;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 60%, #000 100%);
+      box-shadow: 0 0 20px rgba(56,189,248,0.4);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    #energyBarInner {
+      width: 100%;
+      height: 0%;
+      border-radius: 999px;
+      box-shadow: 0 0 15px rgba(34,197,94,0.9);
+      transition: height 0.25s ease-out, background 0.2s ease-out, box-shadow 0.2s ease-out;
+    }
+    #energyBarInner.level-red {
+      background: linear-gradient(to top, #7f1d1d, #dc2626);
+      box-shadow: 0 0 14px rgba(248,113,113,0.8);
+    }
+    #energyBarInner.level-orange {
+      background: linear-gradient(to top, #9a3412, #f97316);
+      box-shadow: 0 0 14px rgba(251,146,60,0.8);
+    }
+    #energyBarInner.level-blue {
+      background: linear-gradient(to top, #1d4ed8, #38bdf8);
+      box-shadow: 0 0 16px rgba(59,130,246,0.9);
+    }
+    #energyBarInner.level-green {
+      background: linear-gradient(to top, #166534, #22c55e);
+      box-shadow: 0 0 18px rgba(34,197,94,0.9);
+    }
+    #energyValue {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f9fafb;
+      text-shadow: 0 0 6px rgba(15,23,42,0.8);
+    }
+
+    #panel {
+      flex: 1;
+      background: rgba(15,23,42,0.95);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 0 30px rgba(15,23,42,0.9);
+      margin-top: 10px;
+      border: 1px solid rgba(56,189,248,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    #operacion {
+      font-size: 2.8rem;
+      text-align: center;
+      margin-bottom: 6px;
+      color: #fbbf24;
+      text-shadow: 0 0 14px rgba(251,191,36,0.95);
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      letter-spacing: 0.04em;
+    }
+    #multiplicador {
+      text-align: center;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      min-height: 1.2em;
+      font-weight: 600;
+    }
+    #multiplicador span.doble {
+      color: #38bdf8;
+      text-shadow: 0 0 8px rgba(56,189,248,0.9);
+    }
+    #multiplicador span.triple {
+      color: #fb7185;
+      text-shadow: 0 0 10px rgba(248,113,113,0.9);
+    }
+
+    #opciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    .opcion {
+      flex: 1 1 40%;
+      min-width: 120px;
+      padding: 12px 10px;
+      font-size: 1.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      cursor: pointer;
+      background: radial-gradient(circle at top left, #22c55e 0, #16a34a 40%, #052e16 100%);
+      color: #ecfdf5;
+      text-shadow: 0 0 8px rgba(15,23,42,0.95);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    }
+    .opcion:nth-child(2) {
+      background: radial-gradient(circle at top left, #38bdf8 0, #0ea5e9 40%, #082f49 100%);
+    }
+    .opcion:nth-child(3) {
+      background: radial-gradient(circle at top left, #a855f7 0, #7e22ce 40%, #3b0764 100%);
+    }
+    .opcion:nth-child(4) {
+      background: radial-gradient(circle at top left, #f97316 0, #ea580c 40%, #431407 100%);
+    }
+    .opcion:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 18px rgba(56,189,248,0.9);
+      filter: brightness(1.1);
+    }
+    .opcion:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 0 6px rgba(15,23,42,0.9);
+    }
+    .opcion:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      filter: grayscale(0.2);
+    }
+    #feedback {
+      margin-top: 18px;
+      font-weight: bold;
+      text-align: center;
+      min-height: 1.4em;
+      font-size: 1.1rem;
+    }
+    #feedback.ok {
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74,222,128,0.8);
+    }
+    #feedback.error {
+      color: #fb7185;
+      text-shadow: 0 0 10px rgba(248,113,113,0.8);
+    }
+    #progreso {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #9ca3af;
+    }
+    #puntosBar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      justify-content: center;
+      max-width: 360px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .puntoCell {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #020617;
+      border: 1px solid #4b5563;
+      box-shadow: 0 0 3px rgba(15,23,42,0.8);
+    }
+    .puntoCell.on {
+      background: linear-gradient(135deg, #fbbf24, #22c55e);
+      box-shadow: 0 0 8px rgba(250,204,21,0.9);
+      border-color: #facc15;
+    }
+    #final {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #22c55e;
+      text-shadow: 0 0 12px rgba(34,197,94,0.9);
+    }
+    #resetBtn {
+      display: none;
+      margin: 18px auto 0;
+      padding: 10px 18px;
+      font-size: 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.8);
+      cursor: pointer;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: #0b1120;
+      font-weight: 600;
+      box-shadow: 0 0 16px rgba(56,189,248,0.7);
+    }
+    #resetBtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(34,197,94,0.9);
+    }
+
+    /* Modal fin de juego */
+    #endModalOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    #endModal {
+      background: radial-gradient(circle at top, #0f172a 0, #020617 60%);
+      border-radius: 18px;
+      padding: 24px 26px;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+      border: 1px solid rgba(56,189,248,0.7);
+      box-shadow: 0 0 30px rgba(56,189,248,0.8);
+    }
+    #endModal h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      color: #22c55e;
+      text-shadow: 0 0 12px rgba(34,197,94,0.9);
+    }
+    #endModal p {
+      margin: 4px 0;
+      font-size: 0.95rem;
+    }
+    #endModal button {
+      margin-top: 14px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.8);
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: #020617;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 700px) {
+      #gameWrapper {
+        flex-direction: column-reverse;
+        align-items: center;
+      }
+      #panel {
+        width: 100%;
+      }
+      #operacion {
+        font-size: 2.1rem;
+      }
+      .opcion {
+        font-size: 1.2rem;
+      }
+      #energyContainer {
+        flex-direction: row;
+        width: 100%;
+        justify-content: center;
+        gap: 12px;
+      }
+      #energyBarOuter {
+        height: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Operaciones con números enteros</h1>
+
+  <div id="gameWrapper">
+    <div id="energyContainer">
+      <div id="energyLabel">Energía</div>
+      <div id="energyStars"></div>
+      <div id="energyBarOuter">
+        <div id="energyBarInner" class="level-red"></div>
+      </div>
+      <div id="energyValue">0.0 / 10</div>
+    </div>
+
+    <div id="panel">
+      <div id="operacion">Cargando...</div>
+      <div id="multiplicador"></div>
+
+      <div id="opciones">
+        <button class="opcion" data-index="0"></button>
+        <button class="opcion" data-index="1"></button>
+        <button class="opcion" data-index="2"></button>
+        <button class="opcion" data-index="3"></button>
+      </div>
+
+      <div id="feedback"></div>
+      <div id="progreso"></div>
+      <div id="puntosBar"></div>
+      <div id="final"></div>
+      <button id="resetBtn">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- Modal fin de actividad -->
+  <div id="endModalOverlay">
+    <div id="endModal">
+      <h2>¡Enhorabuena!</h2>
+      <p id="endModalMensaje"></p>
+      <button id="endModalCerrar">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    // Configuración
+    const MAX_ABS = 99;               // máximo en valor absoluto para resultados
+    const RANGO_SUM_REST = 99;        // para sumas y restas
+    const RANGO_MULT = 9;             // para multiplicaciones (9x9 = 81)
+    const RANGO_DIV = 9;              // para divisiones (cociente y divisor)
+    const OBJETIVO_PUNTOS = 50;       // puntos a conseguir (preguntas normales = 1, dobles = 2, triples = 3)
+
+    let puntos = 0;                   // puntos obtenidos
+    let puntosPosibles = 0;           // suma de los valores de todas las preguntas respondidas
+    let preguntasRespondidas = 0;     // número de preguntas contestadas
+    let aciertos = 0;                 // número de aciertos
+    let fallos = 0;                   // número de fallos
+    let contadorPreguntas = 0;        // cuántas preguntas se han mostrado (para reintentos)
+    let preguntaActual = null;
+    let multiplicadorActual = 1;
+    let puntosCells = [];             // referencias a las celdas de la barra de puntos
+
+    // Cola de reintentos: cada elemento { base, mostrarEn }
+    let colaReintentos = [];
+
+    // Registro interno de errores por operación (para depuración de la cola)
+    // clave: texto de la operación
+    // valor: { errores, aciertos, mastered }
+    let registroErrores = {};
+
+    const operacionDiv = document.getElementById('operacion');
+    const multiplicadorDiv = document.getElementById('multiplicador');
+    const botonesOpciones = Array.from(document.querySelectorAll('.opcion'));
+    const feedbackDiv = document.getElementById('feedback');
+    const progresoDiv = document.getElementById('progreso');
+    const finalDiv = document.getElementById('final');
+    const resetBtn = document.getElementById('resetBtn');
+    const energyInner = document.getElementById('energyBarInner');
+    const energyValue = document.getElementById('energyValue');
+    const energyStars = document.getElementById('energyStars');
+    const endModalOverlay = document.getElementById('endModalOverlay');
+    const endModalMensaje = document.getElementById('endModalMensaje');
+    const endModalCerrar = document.getElementById('endModalCerrar');
+    const puntosBarDiv = document.getElementById('puntosBar');
+
+    function enteroAleatorio(min, max) {
+      min = Math.ceil(min);
+      max = Math.floor(max);
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function formatearOperacion(a, op, b) {
+      const derecha = (b < 0) ? `(${b})` : `${b}`;
+      return `${a} ${op} ${derecha}`;
+    }
+
+    function generarOperacionBase() {
+      const ops = ['+', '-', '×', '÷'];
+      const op = ops[enteroAleatorio(0, ops.length - 1)];
+      let a, b, texto, resultado;
+
+      if (op === '+' || op === '-') {
+        // Sumasy restas con enteros (incluyendo negativos)
+        while (true) {
+          a = enteroAleatorio(-RANGO_SUM_REST, RANGO_SUM_REST);
+          b = enteroAleatorio(-RANGO_SUM_REST, RANGO_SUM_REST);
+          if (a === 0 && b === 0) continue; // evitamos 0 + 0 o 0 - 0
+          resultado = (op === '+') ? (a + b) : (a - b);
+          if (Math.abs(resultado) <= MAX_ABS) break;
+        }
+        texto = formatearOperacion(a, op, b);
+      } else if (op === '×') {
+        // Multiplicaciones: con resultados de dos cifras como máximo
+        while (true) {
+          a = enteroAleatorio(-RANGO_MULT, RANGO_MULT);
+          b = enteroAleatorio(-RANGO_MULT, RANGO_MULT);
+          if (a === 0 || b === 0) continue; // evitamos productos demasiado triviales
+          resultado = a * b;
+          if (Math.abs(resultado) <= MAX_ABS) break;
+        }
+        texto = formatearOperacion(a, op, b);
+      } else {
+        // Divisiones: exactas y enteras, todos de dos cifras máximo
+        let divisor = 0;
+        let cociente = 0;
+        while (divisor === 0) {
+          divisor = enteroAleatorio(-RANGO_DIV, RANGO_DIV);
+        }
+        while (cociente === 0) {
+          cociente = enteroAleatorio(-RANGO_DIV, RANGO_DIV);
+        }
+        const dividendo = divisor * cociente;
+        a = dividendo;
+        b = divisor;
+        resultado = cociente;
+        texto = formatearOperacion(a, '÷', b);
+      }
+
+      return { a, b, op, texto, resultado };
+    }
+
+    function generarResultadosErroneos(base) {
+      const { a, b, op, resultado } = base;
+      const wrongs = [];
+
+      function pushCandidate(val) {
+        if (val === resultado) return;
+        if (Math.abs(val) > MAX_ABS) return;
+        if (!Number.isFinite(val)) return;
+        if (!wrongs.includes(val)) wrongs.push(val);
+      }
+
+      // Error genérico de signo: cambiar el signo del resultado
+      pushCandidate(-resultado);
+
+      if (op === '+') {
+        // Confundir suma con resta
+        pushCandidate(a - b);
+        // Ignorar el signo de b
+        pushCandidate(a + Math.abs(b));
+      } else if (op === '-') {
+        // Confundir resta con suma
+        pushCandidate(a + b);
+        // Ignorar el signo de b
+        pushCandidate(a - Math.abs(b));
+        // Cambiar el orden a b - a
+        pushCandidate(b - a);
+      } else if (op === '×') {
+        // Tratar la multiplicación como suma
+        pushCandidate(a + b);
+        // Ignorar el signo de b
+        pushCandidate(a * Math.abs(b));
+      } else if (op === '÷') {
+        // Tratar la división como resta
+        pushCandidate(a - b);
+        // Tratar como producto (si cabe en dos cifras)
+        const producto = a * b;
+        if (Math.abs(producto) <= MAX_ABS) pushCandidate(producto);
+      }
+
+      return wrongs;
+    }
+
+    function crearPreguntaDesdeBase(base) {
+      const correcta = base.resultado;
+      const opciones = [correcta];
+
+      // Generamos resultados de "operaciones mal hechas"
+      const errones = generarResultadosErroneos(base);
+      for (const val of errones) {
+        if (opciones.length >= 4) break;
+        if (!opciones.includes(val)) opciones.push(val);
+      }
+
+      // Si aún faltan opciones, completamos con valores cercanos
+      while (opciones.length < 4) {
+        let desplazamiento = enteroAleatorio(-10, 10);
+        if (desplazamiento === 0) continue;
+        const candidato = correcta + desplazamiento;
+        if (Math.abs(candidato) > MAX_ABS) continue;
+        if (!opciones.includes(candidato)) {
+          opciones.push(candidato);
+        }
+      }
+
+      // Mezclamos las opciones
+      for (let i = opciones.length - 1; i > 0; i--) {
+        const j = enteroAleatorio(0, i);
+        [opciones[i], opciones[j]] = [opciones[j], opciones[i]];
+      }
+
+      return {
+        texto: base.texto,
+        correcta,
+        opciones,
+        base
+      };
+    }
+
+    function programarReintento(base) {
+      const offset = enteroAleatorio(3, 6); // volverá a salir entre 3 y 6 preguntas después
+      const mostrarEn = contadorPreguntas + offset;
+      colaReintentos.push({ base, mostrarEn });
+    }
+
+    function obtenerBaseSiguienteOperacion() {
+      contadorPreguntas++;
+
+      // ¿Hay alguna operación en la cola de reintentos que deba mostrarse ahora?
+      const idx = colaReintentos.findIndex(item => item.mostrarEn === contadorPreguntas);
+      if (idx !== -1) {
+        const item = colaReintentos.splice(idx, 1)[0];
+        return item.base;
+      }
+
+      // Si no, generamos una nueva
+      return generarOperacionBase();
+    }
+
+    function determinarMultiplicador() {
+      const r = Math.random();
+      if (r < 0.15) return 3;     // 15% triple
+      if (r < 0.45) return 2;     // 30% doble
+      return 1;                   // 55% normal
+    }
+
+    function actualizarProgreso() {
+      progresoDiv.textContent =
+        `Intentos: ${preguntasRespondidas} | Aciertos: ${aciertos} | Fallos: ${fallos}`;
+    }
+
+    function obtenerNotaActual() {
+      if (puntosPosibles <= 0) return 0;
+      let nota = (puntos / puntosPosibles) * 10;
+      if (nota > 10) nota = 10;
+      if (!Number.isFinite(nota)) nota = 0;
+      return nota;
+    }
+
+    function actualizarEnergia() {
+      const nota = obtenerNotaActual();
+      const porcentaje = (nota / 10) * 100; // 0-10 -> 0-100%
+      energyInner.style.height = porcentaje + '%';
+      energyValue.textContent = nota.toFixed(1) + ' / 10';
+
+      // Cambiar color según la nota
+      energyInner.classList.remove('level-red', 'level-orange', 'level-blue', 'level-green');
+      if (nota < 3) {
+        energyInner.classList.add('level-red');
+      } else if (nota < 6) {
+        energyInner.classList.add('level-orange');
+      } else if (nota < 8) {
+        energyInner.classList.add('level-blue');
+      } else {
+        energyInner.classList.add('level-green');
+      }
+    }
+
+    function initPuntosBar() {
+      puntosBarDiv.innerHTML = '';
+      puntosCells = [];
+      for (let i = 0; i < OBJETIVO_PUNTOS; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'puntoCell';
+        puntosBarDiv.appendChild(cell);
+        puntosCells.push(cell);
+      }
+    }
+
+    function actualizarPuntosBar() {
+      const llenos = Math.min(puntos, OBJETIVO_PUNTOS);
+      puntosCells.forEach((cell, idx) => {
+        if (idx < llenos) {
+          cell.classList.add('on');
+        } else {
+          cell.classList.remove('on');
+        }
+      });
+    }
+
+    function depurarColaReintentos() {
+      // Eliminamos de la cola operaciones que se consideren dominadas
+      colaReintentos = colaReintentos.filter(item => {
+        const entry = registroErrores[item.base.texto];
+        if (!entry) return true;
+        return !entry.mastered;
+      });
+    }
+
+    function registrarResultadoOperacion(pregunta, esCorrecto) {
+      const clave = pregunta.texto;
+      if (!registroErrores[clave]) {
+        registroErrores[clave] = { errores: 0, aciertos: 0, mastered: false };
+      }
+      const entry = registroErrores[clave];
+
+      if (esCorrecto) {
+        entry.aciertos++;
+        // Si había errores previos y ya lleva 2 aciertos seguidos, consideramos que la ha dominado
+        if (entry.errores > 0 && entry.aciertos >= 2) {
+          entry.mastered = true;
+        }
+      } else {
+        entry.errores++;
+        entry.aciertos = 0; // reiniciamos racha de aciertos
+        entry.mastered = false;
+      }
+
+      depurarColaReintentos();
+    }
+
+    function actualizarEstrellas() {
+      energyStars.classList.remove('doble', 'triple');
+      if (multiplicadorActual === 2) {
+        energyStars.textContent = '★★';
+        energyStars.classList.add('doble');
+      } else if (multiplicadorActual === 3) {
+        energyStars.textContent = '★★★';
+        energyStars.classList.add('triple');
+      } else {
+        energyStars.textContent = '';
+      }
+    }
+
+    function mostrarNuevaPregunta() {
+      if (puntos >= OBJETIVO_PUNTOS) {
+        finalizarActividad();
+        return;
+      }
+
+      const base = obtenerBaseSiguienteOperacion();
+      const pregunta = crearPreguntaDesdeBase(base);
+      preguntaActual = pregunta;
+
+      multiplicadorActual = determinarMultiplicador();
+      if (multiplicadorActual === 1) {
+        multiplicadorDiv.innerHTML = '';
+      } else if (multiplicadorActual === 2) {
+        multiplicadorDiv.innerHTML = '<span class="doble">⚡ Pregunta DOBLE</span>';
+      } else {
+        multiplicadorDiv.innerHTML = '<span class="triple">🔥 Pregunta TRIPLE</span>';
+      }
+      actualizarEstrellas();
+
+      operacionDiv.textContent = pregunta.texto;
+      botonesOpciones.forEach((btn, i) => {
+        btn.textContent = pregunta.opciones[i];
+        btn.disabled = false;
+      });
+      feedbackDiv.textContent = '';
+      feedbackDiv.className = '';
+      actualizarProgreso();
+      actualizarEnergia();
+      actualizarPuntosBar();
+    }
+
+    function manejarRespuesta(valorSeleccionado) {
+      if (!preguntaActual) return;
+      const respuesta = Number(valorSeleccionado);
+
+      // Al contestar, esta pregunta aporta su valor a los puntos posibles
+      puntosPosibles += multiplicadorActual;
+      preguntasRespondidas++;
+
+      const esCorrecto = (respuesta === preguntaActual.correcta);
+
+      if (esCorrecto) {
+        puntos += multiplicadorActual;
+        aciertos++;
+        feedbackDiv.textContent = multiplicadorActual === 1
+          ? '✔️ ¡Correcto!'
+          : multiplicadorActual === 2
+            ? '✔️ ¡Correcto! (x2)'
+            : '✔️ ¡Correcto! (x3)';
+        feedbackDiv.className = 'ok';
+      } else {
+        fallos++;
+        feedbackDiv.textContent =
+          `❌ Incorrecto. La respuesta correcta era ${preguntaActual.correcta}.`;
+        feedbackDiv.className = 'error';
+        // Programamos el reintento de esta operación (con toda la base)
+        programarReintento(preguntaActual.base);
+      }
+
+      registrarResultadoOperacion(preguntaActual, esCorrecto);
+      actualizarProgreso();
+      actualizarEnergia();
+      actualizarPuntosBar();
+
+      if (puntos >= OBJETIVO_PUNTOS) {
+        finalizarActividad();
+      } else {
+        // Cargar la siguiente operación tras un pequeño retardo (2 segundos)
+        setTimeout(mostrarNuevaPregunta, 2000);
+      }
+    }
+
+    function finalizarActividad() {
+      botonesOpciones.forEach(btn => btn.disabled = true);
+      finalDiv.textContent =
+        '🎉 Has alcanzado los ' + OBJETIVO_PUNTOS + ' puntos. ¡Buen trabajo, jugador!';
+      resetBtn.style.display = 'inline-block';
+      energyStars.textContent = '';
+      multiplicadorDiv.innerHTML = '';
+
+      const notaFinal = obtenerNotaActual();
+      const texto = `Has conseguido ${puntos} puntos de un máximo de ${puntosPosibles} posibles.\n` +
+        `Nota aproximada: ${notaFinal.toFixed(1)} / 10.\n` +
+        `Aciertos: ${aciertos} | Fallos: ${fallos}.`;
+      endModalMensaje.textContent = texto;
+      endModalOverlay.style.display = 'flex';
+    }
+
+    function reiniciar() {
+      puntos = 0;
+      puntosPosibles = 0;
+      preguntasRespondidas = 0;
+      aciertos = 0;
+      fallos = 0;
+      contadorPreguntas = 0;
+      preguntaActual = null;
+      multiplicadorActual = 1;
+      colaReintentos = [];
+      registroErrores = {};
+      finalDiv.textContent = '';
+      feedbackDiv.textContent = '';
+      feedbackDiv.className = '';
+      resetBtn.style.display = 'none';
+      energyInner.style.height = '0%';
+      energyInner.classList.remove('level-red', 'level-orange', 'level-blue', 'level-green');
+      energyInner.classList.add('level-red');
+      energyValue.textContent = '0.0 / 10';
+      energyStars.textContent = '';
+      multiplicadorDiv.innerHTML = '';
+      endModalOverlay.style.display = 'none';
+      botonesOpciones.forEach(btn => btn.disabled = false);
+      initPuntosBar();
+      actualizarPuntosBar();
+      actualizarProgreso();
+      mostrarNuevaPregunta();
+    }
+
+    // Asignar eventos a los botones de respuesta
+    botonesOpciones.forEach(btn => {
+      btn.addEventListener('click', () => {
+        manejarRespuesta(btn.textContent);
+      });
+    });
+
+    resetBtn.addEventListener('click', reiniciar);
+    endModalCerrar.addEventListener('click', () => {
+      endModalOverlay.style.display = 'none';
+    });
+
+    // Primera pregunta
+    reiniciar();
+  </script>
+</body>
+</html>
